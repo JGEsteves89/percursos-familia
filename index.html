@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Percursos da Família Martins Esteves</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f4d3a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥾</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--g:#1f4d3a;--ink:#1d2822;--mut:#5d6b63;--line:#dfe5e0;--bg:#f7f8f5;--facil:#2e8b57;--medio:#d97706;--dificil:#c02626;--done:#2563eb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--g);color:#fff;padding:16px}h1{font-size:21px;margin:0 0 4px}header p{margin:0;font-size:14px;opacity:.9}
+.bar{height:7px;background:#ffffff38;border-radius:9px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:#a7e3b9}
+main{max-width:1180px;margin:auto;padding:0 14px 60px}
+.pick{background:#fff;border:1px solid var(--line);border-left:5px solid var(--g);border-radius:12px;padding:14px;margin:14px 0;cursor:pointer}
+.pick small{font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.04em}.pick h2{margin:2px 0;font-size:19px}
+#map{height:46vh;min-height:300px;border-radius:12px;border:1px solid var(--line);z-index:0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:8px 0}.leg i{display:inline-block;width:18px;height:4px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.f{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}select,input,button{font:inherit}select,input{width:100%;padding:9px;border:1px solid #c5cec8;border-radius:9px;background:#fff;color:inherit;font-size:16px}
+.rule{font-size:14px;color:var(--mut);margin:8px 0}
+.t{border-bottom:1px solid var(--line);background:#fff}.t:first-child{border-radius:12px 12px 0 0}
+.h{display:grid;grid-template-columns:34px 1fr auto;gap:8px;width:100%;padding:13px 12px;border:0;background:none;text-align:left;color:inherit;cursor:pointer;align-items:start}
+.n{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.h b{display:block;line-height:1.25}.h span.s{font-size:14px;color:var(--mut)}.sc{font-weight:700;font-size:15px}.sc small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+.d{padding:0 14px 16px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px;margin:10px 0;font-size:15px}.g small{display:block;color:var(--mut);font-size:12px}
+.w{background:#fff5e2;border-radius:8px;padding:8px 10px;font-size:14px}.a{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{padding:10px 14px;border-radius:9px;border:1px solid var(--g);background:#fff;color:var(--g);text-decoration:none;font-weight:600;cursor:pointer;font-size:15px}.btn.p{background:var(--g);color:#fff}
+form{display:grid;gap:8px;background:#eef4ef;border-radius:10px;padding:12px}.ok{color:var(--done);font-weight:600}.src{font-size:12.5px;color:var(--mut)}svg{display:block;width:100%}
+#msg{position:fixed;left:14px;right:14px;bottom:14px;background:#1d2822;color:#fff;padding:12px;border-radius:10px;text-align:center;z-index:9;max-width:420px;margin:auto}[hidden]{display:none!important}
+.mk{background:var(--done);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+:focus-visible{outline:3px solid #7ab8ff;outline-offset:2px}
+@media(min-width:900px){main{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.l{position:sticky;top:0;align-self:start}#map{height:62vh}.f{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header><h1>Percursos da Família Martins Esteves</h1><p id="prog">A carregar…</p><div class="bar"><i id="pb" style="width:0"></i></div></header>
+<main><div class="l"><div class="pick" id="pick" role="button" tabindex="0" hidden></div><div id="map"></div>
+<div class="leg"><span><i style="background:var(--facil)"></i>Fácil</span><span><i style="background:var(--medio)"></i>Médio</span><span><i style="background:var(--dificil)"></i>Difícil</span><span><i style="background:var(--done)"></i>✓ Feito</span></div></div>
+<div><div class="f">
+<select id="fk" aria-label="Distância"><option value="">Qualquer distância</option><option value="0-6">Até 6 km</option><option value="6-10">6 a 10 km</option><option value="10-99">Mais de 10 km</option></select>
+<select id="fc" aria-label="Tipo"><option value="">Circular e linear</option><option value="1">Só circulares</option><option value="0">Só lineares</option></select>
+<select id="fu" aria-label="Subida"><option value="">Qualquer subida</option><option value="50">Até 50 m</option><option value="150">Até 150 m</option><option value="300">Até 300 m</option></select>
+<select id="fd" aria-label="Estado"><option value="">Feitos e por fazer</option><option value="0">Por fazer</option><option value="1">Feitos</option></select></div>
+<p class="rule"><b>Como está ordenado:</b> primeiro os curtos e planos; ganham pontos os circulares, com praia ou rio, bons para carrinho, com café ou WC, estacionamento e parque infantil na partida, e perto de Fão.</p>
+<div id="list"></div>
+<p class="rule">PR = Pequena Rota: percurso marcado com menos de 30 km. Traçados: © OpenStreetMap e CM Barcelos. Altitudes: EU-DEM. Confirmar sempre o tempo e a sinalização no local.</p></div></main><div id="msg" role="status" hidden></div>
+<script>
+const API='https://percursos-familia.ijimiguel.workers.dev/',$=i=>document.getElementById(i),C={facil:'#2e8b57',medio:'#d97706',dificil:'#c02626'},D={facil:'Fácil',medio:'Médio',dificil:'Difícil'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pt=n=>String(n).replace('.',','),hm=m=>{m=Math.round(m/5)*5;return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')},dt=s=>s.split('-').reverse().join('/');
+let key=(location.hash.match(/k=([\w-]+)/)||[])[1];try{key?localStorage.setItem('k',key):key=localStorage.getItem('k')}catch{}
+let T=[],done={},open=null,editing=false,loaded=false,lay={},marks=L.layerGroup();
+const map=L.map('map',{scrollWheelZoom:false});
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map),topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap'});
+L.control.layers({'Mapa':osm,'Relevo':topo}).addTo(map);marks.addTo(map);
+function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,4000)}
+function prof(t){const p=t.prof,lo=Math.min(...p),hi=Math.max(lo+40,...p),X=i=>34+i/(p.length-1)*300,Y=v=>78-(v-lo)/(hi-lo)*64,l=p.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+return `<svg viewBox="0 0 340 98" role="img" aria-label="Perfil de altitude, de ${t.min} a ${t.max} metros"><polygon points="34,78 ${l} 334,78" fill="${C[t.dif]}" opacity=".18"/><polyline points="${l}" fill="none" stroke="${C[t.dif]}" stroke-width="2"/><g font-size="10" fill="#5d6b63"><text x="0" y="18">${hi} m</text><text x="0" y="80">${lo} m</text><text x="34" y="94">0 km</text><text x="334" y="94" text-anchor="end">${pt(t.km)} km</text></g></svg>`}
+function det(t){const x=done[t.id],yes=[t.park&&'estacionamento',t.cafe&&'café',t.wc&&'WC',t.play&&'parque infantil',t.picnic&&'merendas'].filter(Boolean).join(', ');
+const pram={sim:'Sim, piso bom',parte:'Só em parte (areia ou terra)',nao:'Não: levar a Olívia na mochila'}[t.pram];
+const act=editing?`<form id="fm"><label>Data<input type="date" id="fdt" required value="${x?x.date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"></label><label>Nota (opcional)<input id="fn" maxlength="500" value="${x?esc(x.note||''):''}"></label><button class="btn p">Guardar</button></form>`
+:x?`<p class="ok">✓ Feito em ${dt(x.date)}${x.note?' · '+esc(x.note):''}</p><div class="a"><button class="btn" data-a="edit">Mudar data ou nota</button><button class="btn" data-a="undo">Desmarcar</button></div>`:`<div class="a"><button class="btn p" data-a="edit">✓ Marcar como feito</button></div>`;
+return `<div class="d"><p>${esc(t.hi)}</p>${prof(t)}<div class="g"><div><small>Distância (${t.kmSrc})</small>${pt(t.km)} km${t.circ?'':' só ida'}</div><div><small>Subida total (${t.upSrc})</small>${t.up} m</div><div><small>Altitude (calculada)</small>${t.min} a ${t.max} m</div><div><small>Tempo em família (estimado)</small>${hm(t.tFam)} · adultos ${hm(t.tAd)}</div><div><small>Carrinho de bebé (estimado)</small>${pram}</div><div><small>Ringo</small>${/raia/.test(t.water)?'Com trela. No verão, evitar as praias vigiadas':'Com trela'}</div><div><small>Partida</small>${esc(t.startName)}, a ${t.dist} km de Fão</div><div><small>Perto da partida (OpenStreetMap)</small>${yes||'Nada registado: levar água e lanche'}</div></div>${t.warn?`<p class="w">⚠️ ${esc(t.warn)}</p>`:''}${act}<div class="a"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${t.start}">Ir para a partida</a><button class="btn" data-a="gpx">GPX</button><a class="btn" target="_blank" rel="noopener" href="${t.url}">${/openstreetmap/.test(t.url)?'Fonte':'Página oficial'}</a></div><p class="src">Traçado: ${esc(t.track)}. Dificuldade: ${/openstreetmap|ecovias/.test(t.url)?'estimada':'oficial'}. Regras para cães não confirmadas.</p></div>`}
+function shown(){const k=$('fk').value.split('-'),c=$('fc').value,u=$('fu').value,d=$('fd').value;return T.filter(t=>(!k[1]||(t.km>+k[0]&&t.km<=+k[1]))&&(c===''||t.circ==c)&&(!u||t.up<=+u)&&(d===''||!!done[t.id]==(d==='1')))}
+function draw(){const s=shown(),n=T.filter(t=>done[t.id]),km=n.reduce((a,t)=>a+t.km,0);
+$('prog').textContent=loaded?`${n.length} de ${T.length} percursos feitos · ${pt(km.toFixed(1))} km`:`${T.length} percursos`;$('pb').style.width=100*n.length/T.length+'%';
+const p=T.find(t=>!done[t.id]);$('pick').hidden=!p;if(p){$('pick').dataset.id=p.id;$('pick').innerHTML=`<small>Próximo fim de semana</small><h2>${esc(p.name)}</h2>${pt(p.km)} km · ${p.circ?'circular':'linear'} · sobe ${p.up} m · ${esc(p.place)}`}
+$('list').innerHTML=s.map(t=>`<article class="t" id="t-${t.id}"><button class="h" data-id="${t.id}" aria-expanded="${open===t.id}"><span class="n" style="background:${done[t.id]?'var(--done)':C[t.dif]}">${done[t.id]?'✓':t.rank}</span><span><b>${esc(t.name)}</b><span class="s">${t.code} · ${esc(t.place)}<br>${pt(t.km)} km · ${t.circ?'circular':'linear'} · ↑ ${t.up} m · ${D[t.dif]}</span></span><span class="sc">${t.score}<small>pontos</small></span></button>${open===t.id?det(t):''}</article>`).join('')||'<p>Nenhum percurso com estes filtros.</p>';
+marks.clearLayers();const ids=new Set(s.map(t=>t.id));for(const t of T){const l=lay[t.id],on=open===t.id;l.setStyle({color:done[t.id]?'#2563eb':C[t.dif],weight:on?7:4,opacity:open&&!on?.45:.9});ids.has(t.id)?l.addTo(map):l.remove();if(on)l.bringToFront();
+if(done[t.id]&&ids.has(t.id))L.marker(t.start,{icon:L.divIcon({className:'mk',html:'✓',iconSize:[26,26]}),title:t.name}).on('click',()=>sel(t.id,1)).addTo(marks)}}
+function sel(id,scroll){const same=open===id&&!scroll;open=same?null:id;editing=false;const t=T.find(t=>t.id===id);if(!same&&!shown().includes(t))['fk','fc','fu','fd'].forEach(i=>$(i).value='');draw();if(!same){map.fitBounds(lay[id].getBounds(),{padding:[24,24]});if(scroll)$('t-'+id).scrollIntoView({behavior:'smooth',block:'start'})}}
+async function api(b){const r=await fetch(API,b?{method:'POST',headers:{'content-type':'application/json','x-code':key||''},body:JSON.stringify(b)}:{});if(r.status===403){try{localStorage.removeItem('k')}catch{}key=null;throw Error('code')}if(!r.ok)throw Error();done=Object.fromEntries((await r.json()).done.map(x=>[x.id,x]));loaded=true}
+async function save(b){if(!key){key=(prompt('Código da família:')||'').trim();if(!key)return;}try{await api(b);try{localStorage.setItem('k',key)}catch{}editing=false;draw();say(b.remove?'Desmarcado':'Guardado: a família vê em todos os telemóveis')}catch(e){say(e.message==='code'?'Código errado. Tente outra vez.':'Não guardou. Verifique a internet e tente outra vez.')}}
+$('list').onclick=e=>{const h=e.target.closest('.h');if(h)return sel(h.dataset.id);const a=e.target.closest('[data-a]');if(!a)return;const t=T.find(t=>t.id===open);
+if(a.dataset.a==='edit'){editing=true;draw()}if(a.dataset.a==='undo'&&confirm('Desmarcar este percurso?'))save({id:open,remove:true});
+if(a.dataset.a==='gpx'){const g=`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Percursos" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(t.name)}</name>${t.line.map(s=>'<trkseg>'+s.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join('')+'</trkseg>').join('')}</trk></gpx>`,l=document.createElement('a');l.href=URL.createObjectURL(new Blob([g],{type:'application/gpx+xml'}));l.download=t.id+'.gpx';l.click()}};
+$('list').addEventListener('submit',e=>{e.preventDefault();save({id:open,date:$('fdt').value,note:$('fn').value.trim()})});
+$('pick').onclick=()=>sel($('pick').dataset.id,1);$('pick').onkeydown=e=>{if(e.key==='Enter')$('pick').onclick()};['fk','fc','fu','fd'].forEach(i=>$(i).onchange=()=>{open=null;draw()});
+const refresh=()=>api().then(()=>{if(!editing)draw()}).catch(()=>say('Não foi possível ler os percursos feitos.'));
+fetch('trails.json').then(r=>r.json()).then(j=>{T=j.map((t,i)=>({...t,rank:i+1}));const all=[];for(const t of T){lay[t.id]=L.polyline(t.line,{weight:4}).bindTooltip(t.name).on('click',()=>sel(t.id,1));all.push(lay[t.id])}map.fitBounds(L.featureGroup(all).getBounds(),{padding:[10,10]});draw();refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.length)refresh()});
+</script></body></html>
