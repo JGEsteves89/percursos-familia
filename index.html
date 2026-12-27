@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Percursos da Família Martins Esteves</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f4d3a">
+<title>Percursos</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f4d3a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥾</text></svg>">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -28,7 +28,7 @@ form{display:grid;gap:8px;background:#eef4ef;border-radius:10px;padding:12px}.ok
 :focus-visible{outline:3px solid #7ab8ff;outline-offset:2px}
 @media(min-width:900px){main{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.l{position:sticky;top:0;align-self:start}#map{height:62vh}.f{grid-template-columns:repeat(4,1fr)}}
 </style></head><body>
-<header><h1>Percursos da Família Martins Esteves</h1><p id="prog">A carregar…</p><div class="bar"><i id="pb" style="width:0"></i></div></header>
+<header><h1 id="nome"></h1><p id="prog">A carregar…</p><div class="bar"><i id="pb" style="width:0"></i></div></header>
 <main><div class="l"><div class="pick" id="pick" role="button" tabindex="0" hidden></div><div id="map"></div>
 <div class="leg"><span><i style="background:var(--facil)"></i>Fácil</span><span><i style="background:var(--medio)"></i>Médio</span><span><i style="background:var(--dificil)"></i>Difícil</span><span><i style="background:var(--done)"></i>✓ Feito</span></div></div>
 <div><div class="f">
@@ -38,8 +38,10 @@ form{display:grid;gap:8px;background:#eef4ef;border-radius:10px;padding:12px}.ok
 <select id="fd" aria-label="Estado"><option value="">Feitos e por fazer</option><option value="0">Por fazer</option><option value="1">Feitos</option></select></div>
 <p class="rule"><b>Como está ordenado:</b> primeiro os curtos e planos; ganham pontos os circulares, com praia ou rio, bons para carrinho, com café ou WC, estacionamento e parque infantil na partida, e perto de Fão.</p>
 <div id="list"></div>
-<p class="rule">PR = Pequena Rota: percurso marcado com menos de 30 km. Traçados: © OpenStreetMap e CM Barcelos. Altitudes: EU-DEM. Confirmar sempre o tempo e a sinalização no local.</p></div></main><div id="msg" role="status" hidden></div>
+<p class="rule">PR = Pequena Rota: percurso marcado com menos de 30 km. Percursos que passam até 10 km de Fão. Fontes: municípios de Esposende, Barcelos e Póvoa de Varzim, e © OpenStreetMap. Altitudes: EU-DEM. Confirmar sempre o tempo e a sinalização no local.</p></div></main><div id="msg" role="status" hidden></div>
 <script>
+// Nome do site: mudar só aqui
+const NOME='Percursos da Família Martins Esteves';document.title=NOME;document.getElementById('nome').textContent=NOME;
 const API='https://percursos-familia.ijimiguel.workers.dev/',$=i=>document.getElementById(i),C={facil:'#2e8b57',medio:'#d97706',dificil:'#c02626'},D={facil:'Fácil',medio:'Médio',dificil:'Difícil'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pt=n=>String(n).replace('.',','),hm=m=>{m=Math.round(m/5)*5;return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')},dt=s=>s.split('-').reverse().join('/');
 let key=(location.hash.match(/k=([\w-]+)/)||[])[1];try{key?localStorage.setItem('k',key):key=localStorage.getItem('k')}catch{}
