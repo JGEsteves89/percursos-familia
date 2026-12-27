@@ -22,7 +22,7 @@ main{max-width:1180px;margin:auto;padding:0 14px 60px}
 .d{padding:0 14px 16px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px;margin:10px 0;font-size:15px}.g small{display:block;color:var(--mut);font-size:12px}
 .w{background:#fff5e2;border-radius:8px;padding:8px 10px;font-size:14px}.a{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .btn{padding:10px 14px;border-radius:9px;border:1px solid var(--g);background:#fff;color:var(--g);text-decoration:none;font-weight:600;cursor:pointer;font-size:15px}.btn.p{background:var(--g);color:#fff}
-form{display:grid;gap:8px;background:#eef4ef;border-radius:10px;padding:12px}.ok{color:var(--done);font-weight:600}.src{font-size:12.5px;color:var(--mut)}svg{display:block;width:100%}
+form{display:grid;gap:8px;background:#eef4ef;border-radius:10px;padding:12px}.ok{color:var(--done);font-weight:600}.src{font-size:12.5px;color:var(--mut)}.d svg{display:block;width:100%}
 #msg{position:fixed;left:14px;right:14px;bottom:14px;background:#1d2822;color:#fff;padding:12px;border-radius:10px;text-align:center;z-index:9;max-width:420px;margin:auto}[hidden]{display:none!important}
 .mk{background:var(--done);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 :focus-visible{outline:3px solid #7ab8ff;outline-offset:2px}
@@ -44,7 +44,7 @@ const API='https://percursos-familia.ijimiguel.workers.dev/',$=i=>document.getEl
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pt=n=>String(n).replace('.',','),hm=m=>{m=Math.round(m/5)*5;return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')},dt=s=>s.split('-').reverse().join('/');
 let key=(location.hash.match(/k=([\w-]+)/)||[])[1];try{key?localStorage.setItem('k',key):key=localStorage.getItem('k')}catch{}
 let T=[],done={},open=null,editing=false,loaded=false,lay={},marks=L.layerGroup();
-const map=L.map('map',{scrollWheelZoom:false});
+const map=L.map("map",{scrollWheelZoom:false,zoomSnap:.25});
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map),topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap'});
 L.control.layers({'Mapa':osm,'Relevo':topo}).addTo(map);marks.addTo(map);
 function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,4000)}
@@ -71,6 +71,6 @@ if(a.dataset.a==='gpx'){const g=`<?xml version="1.0" encoding="UTF-8"?><gpx vers
 $('list').addEventListener('submit',e=>{e.preventDefault();save({id:open,date:$('fdt').value,note:$('fn').value.trim()})});
 $('pick').onclick=()=>sel($('pick').dataset.id,1);$('pick').onkeydown=e=>{if(e.key==='Enter')$('pick').onclick()};['fk','fc','fu','fd'].forEach(i=>$(i).onchange=()=>{open=null;draw()});
 const refresh=()=>api().then(()=>{if(!editing)draw()}).catch(()=>say('Não foi possível ler os percursos feitos.'));
-fetch('trails.json').then(r=>r.json()).then(j=>{T=j.map((t,i)=>({...t,rank:i+1}));const all=[];for(const t of T){lay[t.id]=L.polyline(t.line,{weight:4}).bindTooltip(t.name).on('click',()=>sel(t.id,1));all.push(lay[t.id])}map.fitBounds(L.featureGroup(all).getBounds(),{padding:[10,10]});draw();refresh()});
+fetch('trails.json').then(r=>r.json()).then(j=>{T=j.map((t,i)=>({...t,rank:i+1}));const all=[];for(const t of T){lay[t.id]=L.polyline(t.line,{weight:4}).bindTooltip(t.name).on('click',()=>sel(t.id,1));all.push(lay[t.id])}map.fitBounds(L.featureGroup(all).getBounds(),{padding:[2,2]});draw();refresh()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.length)refresh()});
 </script></body></html>
